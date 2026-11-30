@@ -34,7 +34,8 @@ import { boatLook, fittedGear } from './data/locker.js';
 import { loadSave, writeSave, recordResult, recordSeaRun, recordRace, resetProgress, restoreSave, loadGhost, storeGhost, markDaily, currentStreak, loadDailyCourse, storeDailyCourse, isDailyUnlocked, selectedBoat, unlockedBoats, nextZoom, nearestZoom, zoomName } from './platform/save.js';
 import { installNativeHooks, vibrate, exitApp, isAndroidApp, canRemind, setReminders, remindersAllowed, askReminders, share, canReview, askReview, copyText, canPaste, pasteText, openStore, sendFeedback } from './platform/native.js';
 import { reviewDue, markReview, PLAY_LINK, FEEDBACK_EMAIL, feedbackMail } from './platform/social.js';
-import { hasGames, gamesState, gamesEvent, onGamesChange, signIn as gamesSignIn, showLeaderboards, submitScore, cloudSave, cloudLoad, gameScores, newScores, cloudChoice, loadCloudMemo, storeCloudMemo, cloudDue } from './platform/games.js';
+import { hasGames, hasBoards, gamesState, gamesEvent, onGamesChange, onShowFailed, signIn as gamesSignIn, showLeaderboards, showAchievements, submitScore, unlockAchievements, revealAchievements, achievementsToSend, cloudSave, cloudLoad, sumOf, gameScores, newScores, cloudVerdict, loadCloudMemo, storeCloudMemo, cloudDue } from './platform/games.js';
+import { ACHIEVEMENTS } from './data/achievements.js';
 import { backupCode, readBackup, summarize } from './platform/backup.js';
 import { REMINDER_TIMES, remindersFor, reminderTimes } from './data/reminders.js';
 import { voyagePay, seaPay, racePay, payOut, doubleOf, doublePay, blackPearlWaiting, jarsAboard, useJars, spend, canAfford, SECOND_WIND, SECOND_WIND_TIME } from './data/economy.js';
@@ -280,25 +281,28 @@ const ui = createUI(root, CAMPAIGN, {
   onCopy: (text) => copyText(text),
   canPaste,
   onPaste: () => pasteText(),
-  onRestore: (restored, from) => {
+  onRestore: (restored, from, sum) => {
     track('backup_used', { how: from || 'code' });
-    restoreFrom(restored, from);
+    restoreFrom(restored, from, sum);
   },
   // Google Play Games, when the app has it (platform/games.js).
-  games: () => (hasGames() ? gamesState() : null),
+  games: () => (hasGames() ? { ...gamesState(), boards: hasBoards() } : null),
   onGamesSignIn: () => gamesSignIn(),
   onLeaderboards: () => showLeaderboards(),
+  onAchievements: () => showAchievements(),
+  // 'saved', 'asked' (the cloud had more, and the player is being asked) or 'failed'.
   onCloudSave: async () => {
     if (!cloud.checked) {
       const seen = await lookAtCloud(true);
-      if (seen !== 'seen') return seen;
+      if (seen !== 'seen') return seen === 'asked' ? 'asked' : 'failed';
     }
-    return (await backUpToCloud(true, true)) ? 'saved' : 'failed';
+    const r = await backUpToCloud(true, true, true);
+    return r === 'saved' || r === 'asked' ? r : 'failed';
   },
   onCloudLoad: async () => {
-    const r = await cloudLoad();
+    const r = await cloudTurn(() => cloudLoad());
     if (!r.ok || !r.code) return { ok: r.ok, found: false };
-    return { ok: true, found: true, backup: await readBackup(r.code) };
+    return { ok: true, found: true, backup: { ...(await readBackup(r.code)), sum: r.sum } };
   },
   onSeenIntro: () => writeSave(save),
   onSeen: () => writeSave(save),
@@ -509,6 +513,7 @@ function settleVoyage(result) {
   countVoyage(save, voyagesHome());
   writeSave(save);
   sendScores();
+  sendAchievements();
   backUpToCloud();
   return { improved, result };
 }
@@ -1102,20 +1107,44 @@ function frame(now) {
 }
 
 // --- Google Play Games -----------------------------------------------------
-// Only when the app has it (platform/games.js). Scores go up after each
-// voyage, and a copy of the progress too, once this phone has looked at the
-// one already in the cloud.
+// Only when the app has it (platform/games.js). Scores and achievements go up
+// after each voyage, and a copy of the progress too, once this phone has
+// looked at the one already in the cloud. Most progress wins: a phone with
+// nothing won takes the cloud's copy at once, one with less is asked, and
+// one with no less writes its own. Cloud calls go one at a time.
 
 const cloud = loadCloudMemo();
 const scoresSent = {};
+const achievementsSent = new Set(); // 'u:id' unlocked and 'r:id' revealed, this run
 let cloudOffer = null; // more progress found in the cloud, offered on the title
+let cloudAsking = false; // the player is being asked about it: no copies go up meanwhile
+let cloudQueue = Promise.resolve();
+// Set across the reload after the cloud's copy was brought in unasked.
+const RESTORED_KEY = 'boatify.cloud.restored';
 
+function cloudTurn(job) {
+  const next = cloudQueue.then(job);
+  cloudQueue = next.catch(() => {});
+  return next;
+}
+
+let gamesOn = false; // this sign-in's scores, medals and cloud look are under way
 function gamesSignedIn(s) {
   ui.refreshSettings(save);
-  if (!s.signedIn) return;
+  if (!s.signedIn) {
+    gamesOn = false;
+    return;
+  }
+  // At launch the page may read the sign-in before the shell's answer comes
+  // (with the player's name): one round of sending and looking, not two.
+  if (gamesOn) return;
+  gamesOn = true;
   sendScores();
-  if (cloud.checked) backUpToCloud();
-  else lookAtCloud().then((seen) => seen === 'seen' && backUpToCloud(true));
+  achievementsSent.clear();
+  sendAchievements();
+  // Every launch looks first: another phone may have sailed further since.
+  const first = !cloud.checked;
+  lookAtCloud().then((seen) => seen === 'seen' && backUpToCloud(first));
 }
 
 function sendScores() {
@@ -1126,31 +1155,69 @@ function sendScores() {
   }
 }
 
+function sendAchievements() {
+  if (!gamesState().signedIn) return;
+  const { unlock, reveal } = achievementsToSend(save, LEVELS, ACHIEVEMENTS, achievementsSent);
+  unlockAchievements(unlock);
+  revealAchievements(reveal);
+  for (const id of unlock) achievementsSent.add(`u:${id}`);
+  for (const id of reveal) achievementsSent.add(`r:${id}`);
+}
+
 // Before this phone writes to the cloud: is there more progress up there?
 // Resolves to 'seen' (go ahead), 'asked' (the player is offered it, now or
-// on the title) or 'failed' (Play Games couldn't say; look again next time).
-async function lookAtCloud(now = false) {
-  const r = await cloudLoad();
-  if (!r.ok) return 'failed';
-  const found = r.code ? await readBackup(r.code) : null;
-  if (found && found.ok && cloudChoice(found.summary, summarize(save)) === 'ask') {
-    cloudOffer = found;
-    if (now || mode === 'title' || mode === 'film') offerCloud();
-    return 'asked';
+// on the title; or it was brought in at once), 'held' (a copy this phone
+// can't read, which it never writes over) or 'failed' (Play Games couldn't
+// say; look again next time).
+function lookAtCloud(now = false) {
+  return cloudTurn(async () => {
+    const r = await cloudLoad();
+    if (!r.ok) return 'failed';
+    // Nothing up there, or the copy this phone wrote itself.
+    if (!r.code || r.sum === cloud.sum) {
+      cloudSeen();
+      return 'seen';
+    }
+    return weighCloud(r.code, r.sum, now);
+  });
+}
+
+// A copy in the cloud this phone didn't write (or hasn't seen), against the
+// progress on it. Same answers as lookAtCloud.
+async function weighCloud(code, sum, now) {
+  const found = await readBackup(code);
+  const verdict = cloudVerdict(found, summarize(save), cloud.checked);
+  if (verdict === 'hold') return 'held';
+  if (verdict === 'keep' || verdict === 'replace') {
+    cloud.sum = sum;
+    cloudSeen();
+    return 'seen';
   }
-  cloudSeen();
-  return 'seen';
+  // 'bring' (a new phone, or one whose data was cleared) or 'ask'.
+  cloudOffer = { ...found, sum, auto: verdict === 'bring' };
+  if (now || mode === 'title' || mode === 'film') offerCloud();
+  return 'asked';
 }
 
 function offerCloud() {
   const found = cloudOffer;
   cloudOffer = null;
+  if (found.auto && cloudVerdict(found, summarize(save), cloud.checked) === 'bring') {
+    track('backup_used', { how: 'cloud-auto' });
+    restoreFrom(found.save, 'cloud', found.sum, true);
+    return;
+  }
+  cloudAsking = true;
   ui.cloudFound(found, {
     onBring: () => {
+      cloudAsking = false;
       track('backup_used', { how: 'cloud' });
-      restoreFrom(found.save, 'cloud');
+      restoreFrom(found.save, 'cloud', found.sum);
     },
     onKeep: () => {
+      // This phone's progress goes up over the copy just seen.
+      cloudAsking = false;
+      cloud.sum = found.sum;
       cloudSeen();
       backUpToCloud(true);
     },
@@ -1164,29 +1231,64 @@ function cloudSeen() {
 
 // A copy of the progress for the cloud, unless the one there is the same.
 // force skips the wait between copies (leaving the app, Save in Settings),
-// always writes it even when it's the same.
-async function backUpToCloud(force = false, always = false) {
-  if (!gamesState().signedIn || !cloudDue(cloud, Date.now(), force)) return false;
-  const code = await backupCode(save);
-  const sum = code.slice(code.lastIndexOf('.') + 1);
-  if (sum === cloud.sum && !always) return true;
-  cloud.last = Date.now();
-  const held = summarize(save);
-  const ok = await cloudSave(code, `★ ${held.stars} · ${t('{n} voyages home', { n: held.voyages })}`);
-  if (ok) cloud.sum = sum;
-  storeCloudMemo(cloud);
-  return ok;
+// always writes it even when it's the same, now asks about more progress
+// found up there at once rather than on the title. Resolves to 'saved',
+// 'asked' (the cloud had more; the player is offered it), 'failed' or 'off'.
+function backUpToCloud(force = false, always = false, now = false) {
+  return cloudTurn(() => writeCloud(force, always, now, false));
 }
 
-// A backup code or the cloud's copy takes this phone's place, and the game starts afresh.
-function restoreFrom(restored, from) {
+async function writeCloud(force, always, now, again) {
+  if (!gamesState().signedIn || !cloudDue(cloud, Date.now(), force)) return 'off';
+  if (cloudOffer || cloudAsking) return 'asked';
+  const code = await backupCode(save);
+  const sum = sumOf(code);
+  if (sum === cloud.sum && !always) return 'saved';
+  cloud.last = Date.now();
+  storeCloudMemo(cloud);
+  const held = summarize(save);
+  const r = await cloudSave(code, `★ ${held.stars} · ${t('{n} voyages home', { n: held.voyages })}`, cloud.sum);
+  if (r.ok) {
+    cloud.sum = sum;
+    storeCloudMemo(cloud);
+    return 'saved';
+  }
+  if (!r.changed) return 'failed';
+  // Another phone wrote since this one last did: weigh its copy first.
+  const seen = await weighCloud(r.code, r.sum, now);
+  if (seen === 'seen' && !again) return writeCloud(true, always, now, true);
+  return seen === 'asked' ? 'asked' : 'failed';
+}
+
+// A backup code or the cloud's copy takes this phone's place, and the game
+// starts afresh. `sum` is the cloud copy's check, so the copy this phone
+// writes next goes over it without asking again.
+function restoreFrom(restored, from, sum = '', auto = false) {
   if (from === 'cloud') {
     cloud.checked = true;
-    cloud.sum = '';
+    cloud.sum = String(sum || '');
     storeCloudMemo(cloud);
+    if (auto) {
+      try {
+        window.sessionStorage.setItem(RESTORED_KEY, '1');
+      } catch {
+        // No note, then: the progress still comes back.
+      }
+    }
   }
   restoreSave(save, restored);
   window.location.reload();
+}
+
+// After the reload that brought the cloud's copy in unasked, say so.
+function toldRestored() {
+  try {
+    if (!window.sessionStorage.getItem(RESTORED_KEY)) return;
+    window.sessionStorage.removeItem(RESTORED_KEY);
+  } catch {
+    return;
+  }
+  ui.toast(t('Your progress is back from Google Play Games.'), 'good');
 }
 
 // --- Platform --------------------------------------------------------------
@@ -1466,11 +1568,13 @@ try {
 }
 if (hasGames()) {
   onGamesChange(gamesSignedIn);
+  onShowFailed(() => ui.toast(t("Couldn't reach Google Play Games. Try again later."), 'warn'));
   if (gamesState().signedIn) gamesSignedIn(gamesState());
 }
 // A first launch opens on the prologue; after that, on the title.
 if (!save.seenFilm && !save.stats.voyages) playFilm();
 else showTitle();
+toldRestored();
 requestAnimationFrame((t) => {
   last = t;
   frame(t);

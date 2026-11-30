@@ -1887,7 +1887,6 @@ export const HI = {
   "Your progress is copied to the cloud as you sail": "जैसे-जैसे तुम नाव चलाते हो, तुम्हारी प्रगति क्लाउड में कॉपी होती रहती है",
   "Load": "लोड करो",
   "Save": "सेव करो",
-  "Leaderboards and cloud save": "लीडरबोर्ड और क्लाउड सेव",
   "Sign in with Google Play Games": "Google Play Games से साइन इन करो",
   "Sign in": "साइन इन",
   "Saved to the cloud.": "क्लाउड में सेव हो गया।",
@@ -1927,4 +1926,10 @@ export const HI = {
   "Your progress is saved. You can turn this question off in Settings.": "तुम्हारी प्रगति सेव है। यह सवाल सेटिंग्स में बंद कर सकते हो।",
   "Leave": "बंद करो",
   "Stay": "रुको",
+  "Achievements": "उपलब्धियाँ",
+  "How you rank among other sailors": "दूसरे नाविकों में तुम्हारा स्थान",
+  "Achievements, leaderboards and cloud save": "उपलब्धियाँ, लीडरबोर्ड और क्लाउड सेव",
+  "Achievements and cloud save": "उपलब्धियाँ और क्लाउड सेव",
+  "Google Play Games achievements": "Google Play Games उपलब्धियाँ",
+  "Your progress is back from Google Play Games.": "तुम्हारी प्रगति Google Play Games से वापस आ गई।",
 };

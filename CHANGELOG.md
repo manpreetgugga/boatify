@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.45.0] - 2026-12-01
+
+Google Play Games: achievements and a cloud copy of your progress.
+
+- **35 achievements, one for every medal.** Each medal earned is unlocked as a Google Play Games achievement, with the medal's own icon on a brass disc. Medals won before signing in go up too. Secret medals stay hidden in Play Games until they would show in the game. The Medals sheet has a button for Google Play Games' own achievements screen, and so does Settings.
+- **Signed in by itself.** Play Games signs the player in at launch when it can; Settings → Google Play Games → Sign in does it by hand. Without signing in, or with no Google account at all, the game plays exactly as before.
+- **Medals won offline still count.** A medal earned with no connection is sent to Play Games again the moment the phone is back online, and every earned medal is sent once more at each launch. Settings shows a Leaderboards row only once the game has leaderboards, so there is no empty screen to open.
+- **Progress kept in the cloud, most progress wins.** After voyages (at most every three minutes), when the app is put away and from Settings → Save, a copy of the progress goes to Play Games' saved games. At every launch the phone looks at the copy there first. A new install or a phone with cleared data takes it back at once and says so. A phone with less progress than the cloud is asked whether to keep its own or bring the cloud's. A phone with no less writes its own. Each write names the copy the phone last saw, so if another phone wrote in between nothing is overwritten until the two are compared. Offline, the phone never writes over a copy it couldn't read, and the save goes up once it is back online.
+
 ## [0.44.3] - 2026-11-14
 
 Up-to-date Android libraries, ahead of the Google Play launch.

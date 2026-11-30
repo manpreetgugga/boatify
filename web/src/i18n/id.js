@@ -1887,7 +1887,6 @@ export const ID = {
   "Your progress is copied to the cloud as you sail": "Kemajuanmu disalin ke cloud selagi kamu berlayar",
   "Load": "Muat",
   "Save": "Simpan",
-  "Leaderboards and cloud save": "Papan peringkat dan simpan di cloud",
   "Sign in with Google Play Games": "Masuk dengan Google Play Game",
   "Sign in": "Masuk",
   "Saved to the cloud.": "Tersimpan di cloud.",
@@ -1927,4 +1926,10 @@ export const ID = {
   "Your progress is saved. You can turn this question off in Settings.": "Progresmu tersimpan. Pertanyaan ini bisa dimatikan di Pengaturan.",
   "Leave": "Keluar",
   "Stay": "Tetap main",
+  "Achievements": "Pencapaian",
+  "How you rank among other sailors": "Peringkatmu di antara pelaut lain",
+  "Achievements, leaderboards and cloud save": "Pencapaian, papan peringkat, dan simpan di cloud",
+  "Achievements and cloud save": "Pencapaian dan simpan di cloud",
+  "Google Play Games achievements": "Pencapaian Google Play Game",
+  "Your progress is back from Google Play Games.": "Progresmu kembali dari Google Play Game.",
 };

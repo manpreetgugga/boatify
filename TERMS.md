@@ -1,6 +1,6 @@
 # Terms of service
 
-_No Paddle (Android app `io.github.manpreetgugga.boatify`). Last updated 11 November 2026._
+_No Paddle (Android app `io.github.manpreetgugga.boatify`). Last updated 1 December 2026._
 
 These terms are an agreement between you and Gugga Manpreet Singh Karamveer, an individual trading as **Kpstn Studios**, Pune, India ("we", "us"), for the No Paddle game for Android ("the Game"). By installing or playing the Game you accept these terms. If you don't accept them, don't use the Game.
 
@@ -36,7 +36,7 @@ You agree not to:
 
 ## 6. Third-party services
 
-Ads (Google AdMob), analytics and crash reports (Google Firebase), updates (Google Play) and the optional sign-in, leaderboards and saved games (Google Play Games) are run by Google under Google's own terms. We are not responsible for those services, but we choose them carefully.
+Ads (Google AdMob), analytics and crash reports (Google Firebase), updates (Google Play) and the optional sign-in, achievements, leaderboards and saved games (Google Play Games) are run by Google under Google's own terms. We are not responsible for those services, but we choose them carefully.
 
 ## 7. Ending these terms
 

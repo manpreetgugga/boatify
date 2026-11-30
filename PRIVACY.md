@@ -1,6 +1,6 @@
 # Privacy policy
 
-_No Paddle (Android app `io.github.manpreetgugga.boatify`). Last updated 11 November 2026._
+_No Paddle (Android app `io.github.manpreetgugga.boatify`). Last updated 1 December 2026._
 
 No Paddle has no accounts of its own, and the developer never collects your name, email address, contacts or anything else that says who you are. The game itself is inside the app and works offline. It shows ads from **Google AdMob**, it can send **anonymous analytics and crash reports** through **Google Firebase** (you can turn this off), and if you choose to you can sign in to **Google Play Games**. These use the internet and are run by Google, as described below.
 
@@ -41,9 +41,10 @@ Settings → Send feedback opens your own mail app with a message to the develop
 
 ## Google Play Games (optional)
 
-The Google Play version of the game can use Google Play Games. Nothing is sent to it unless you sign in, in the game's **Settings → Google Play Games** or through Google Play Games itself. When you are signed in:
+The Google Play version of the game can use Google Play Games. Nothing is sent to it unless you sign in, in the game's **Settings → Google Play Games** or through Google Play Games itself. If you have already signed in to Google Play Games on your phone, the game signs you in by itself when it starts. When you are signed in:
 
 - the game shows your **Play Games name** in Settings;
+- the **medals** you earn are unlocked as Google Play Games achievements, which other players can see as your Play Games profile settings allow;
 - your **scores** (stars won, the furthest Open Sea run, the longest daily streak and regattas won) go to Google Play Games leaderboards, where other players can see them as your Play Games profile settings allow;
 - a **copy of your progress** (the same text as a backup code) is kept as a saved game in your Google account, so you can bring it back on another phone. Only you and the game can read it.
 

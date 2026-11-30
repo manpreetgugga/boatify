@@ -1669,10 +1669,12 @@ export function createUI(root, levels, handlers) {
             <div class="setting"><span class="label"><b>${t('Ad privacy')}</b><small>${t('Change what you agreed to for ads')}</small></span>
               <button class="btn small" data-act="privacy">${t('Options')}</button></div>` : ''}
             ${games ? `<h3 class="setting-group">${t('Google Play Games')}</h3>
-            ${games.signedIn ? `<div class="setting"><span class="label"><b>${t('Leaderboards')}</b><small>${games.name ? t('Signed in as {name}', { name: esc(games.name) }) : t('Signed in')}</small></span>
-              <button class="btn small" data-act="boards">${t('Show')}</button></div>
+            ${games.signedIn ? `<div class="setting"><span class="label"><b>${t('Achievements')}</b><small>${games.name ? t('Signed in as {name}', { name: esc(games.name) }) : t('Signed in')}</small></span>
+              <button class="btn small" data-act="achievements">${t('Show')}</button></div>
+            ${games.boards ? `<div class="setting"><span class="label"><b>${t('Leaderboards')}</b><small>${t('How you rank among other sailors')}</small></span>
+              <button class="btn small" data-act="boards">${t('Show')}</button></div>` : ''}
             <div class="setting"><span class="label"><b>${t('Cloud save')}</b><small>${t('Your progress is copied to the cloud as you sail')}</small></span>
-              <span class="setting-buttons"><button class="btn small" data-act="cloud-load">${t('Load')}</button><button class="btn small" data-act="cloud-save">${t('Save')}</button></span></div>` : `<div class="setting"><span class="label"><b>${t('Leaderboards and cloud save')}</b><small>${t('Sign in with Google Play Games')}</small></span>
+              <span class="setting-buttons"><button class="btn small" data-act="cloud-load">${t('Load')}</button><button class="btn small" data-act="cloud-save">${t('Save')}</button></span></div>` : `<div class="setting"><span class="label"><b>${games.boards ? t('Achievements, leaderboards and cloud save') : t('Achievements and cloud save')}</b><small>${t('Sign in with Google Play Games')}</small></span>
               <button class="btn small primary" data-act="games-in">${t('Sign in')}</button></div>`}` : ''}
             ${hasAnalytics() ? `<h3 class="setting-group">${t('Analytics')}</h3>
             ${toggle('analytics', t('Analytics and crash reports'), t('Anonymous: how far players get, and what went wrong in a crash. Nothing about you.'))}` : ''}
@@ -1727,6 +1729,7 @@ export function createUI(root, levels, handlers) {
       click(node, '[data-act=film]', () => handlers.onFilm());
       click(node, '[data-act=games-in]', () => handlers.onGamesSignIn());
       click(node, '[data-act=boards]', () => handlers.onLeaderboards());
+      click(node, '[data-act=achievements]', () => handlers.onAchievements());
       click(node, '[data-act=cloud-save]', async (e, b) => {
         b.disabled = true;
         const r = await handlers.onCloudSave();
@@ -1747,7 +1750,7 @@ export function createUI(root, levels, handlers) {
             title: t("Replace this phone's progress?"),
             text: t("The cloud holds {list} and {last}. What's on this phone now will be gone.", progressList(r.backup.summary)),
             ok: t('Restore'),
-            onOk: () => handlers.onRestore(r.backup.save, 'cloud'),
+            onOk: () => handlers.onRestore(r.backup.save, 'cloud', r.backup.sum),
           });
         }
       });
@@ -1890,12 +1893,17 @@ export function createUI(root, levels, handlers) {
             <span class="medal-text"><b>${esc(t(m.name))}</b><small>${esc(t(m.text))}</small>${reward}${meter}${when}</span>
           </div>`;
       }).join('');
+      // Signed in to Google Play Games: the same medals as its achievements.
+      const games = handlers.games ? handlers.games() : null;
+      const foot = games && games.signedIn ? `<div class="sheet-foot"><button class="btn small" data-act="achievements">${icon('trophy', 16)} ${t('Google Play Games achievements')}</button></div>` : '';
       const node = el(`<section class="screen dim" aria-label="${t('Medals')}">
         <div class="sheet wide">
           <div class="sheet-head"><h2>${t('Medals')}</h2><span class="eyebrow">${got} / ${MEDALS.length}${sealed ? ` · ${t('{n} secret', { n: sealed })}` : ''}</span><button class="btn small" data-act="back">${t('Back')}</button></div>
           <div class="sheet-body">${sealed ? `<p class="sheet-note">${sealed > 1 ? t("{n} medals are still a secret. Each one breaks its seal when you reach the waters it's won in.", { n: sealed }) : t("1 medal is still a secret. It breaks its seal when you reach the waters it's won in.")}</p>` : ''}<div class="medal-grid">${cards}</div></div>
+          ${foot}
         </div></section>`);
       click(node, '[data-act=back]', () => ui.back());
+      click(node, '[data-act=achievements]', () => handlers.onAchievements());
       show('medals', node, { push: true });
       if (save.medalsSeen !== got) {
         save.medalsSeen = got;

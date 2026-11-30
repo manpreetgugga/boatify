@@ -298,6 +298,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        games?.stop()
         updates?.destroy()
         ads.destroy()
         webView.destroy()

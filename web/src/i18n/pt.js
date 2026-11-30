@@ -1887,7 +1887,6 @@ export const PT = {
   "Your progress is copied to the cloud as you sail": "Seu progresso é copiado para a nuvem enquanto você veleja",
   "Load": "Carregar",
   "Save": "Salvar",
-  "Leaderboards and cloud save": "Placares e salvamento na nuvem",
   "Sign in with Google Play Games": "Entre com o Google Play Games",
   "Sign in": "Entrar",
   "Saved to the cloud.": "Salvo na nuvem.",
@@ -1927,4 +1926,10 @@ export const PT = {
   "Your progress is saved. You can turn this question off in Settings.": "Seu progresso está salvo. Você pode desligar esta pergunta em Ajustes.",
   "Leave": "Sair",
   "Stay": "Ficar",
+  "Achievements": "Conquistas",
+  "How you rank among other sailors": "Sua posição entre outros velejadores",
+  "Achievements, leaderboards and cloud save": "Conquistas, placares e salvamento na nuvem",
+  "Achievements and cloud save": "Conquistas e salvamento na nuvem",
+  "Google Play Games achievements": "Conquistas do Google Play Games",
+  "Your progress is back from Google Play Games.": "Seu progresso voltou do Google Play Games.",
 };

@@ -285,10 +285,19 @@ Google signs Play installs with; the APKs on the Releases page never have it.
    - `Daily streak`: the longest run of daily voyages, in days.
    - `Regatta wins`: regattas won.
    Copy each one's id (it starts `CgkI`).
-6. **Testers, then publish.** Until the Play Games project is published only
+6. **Achievements.** One per medal, 35 in all. **Achievements → Import
+   achievements** takes one zip of everything in `docs/play-games/achievements/`
+   except `preview.png`, with no folder inside: the three CSVs (achievements,
+   translations, icon names) and the 512×512 icons. Rebuild them with
+   `node scripts/achievement-icons.mjs`; the zip itself stays out of the repo. The translations need the game's
+   languages first: **Edit properties → Manage translations** with es-419,
+   es-ES, hi-IN, id and pt-BR. After the import, copy the ids Play Console gave
+   into `web/src/data/achievements.js` (the test checks every medal has one).
+   Achievements can't be deleted once published, only while still a draft.
+7. **Testers, then publish.** Until the Play Games project is published only
    its **Testers** can sign in: add your own Google account there. When it
    works, **Review and publish → Publish**.
-7. **Give it to GitHub.** Repository **Settings → Secrets and variables →
+8. **Give it to GitHub.** Repository **Settings → Secrets and variables →
    Actions**, as a secret (or, since it isn't a password, a variable):
 
    | Name | Value |
@@ -302,11 +311,30 @@ Google signs Play installs with; the APKs on the Releases page never have it.
 The next version's bundle has Play Games. A leaderboard left out is simply not
 sent to. A bad app id stops the build with a message, rather than shipping an
 app whose sign-in fails. In the game, **Settings → Google Play Games** signs in,
-shows the leaderboards, and saves or loads the cloud copy by hand; it is also
-saved after voyages and when the app is put away. A phone only writes to the
-cloud after it has looked at what is there, and asks before replacing its own
-progress with the cloud's. If players can't sign in, the SHA-1 in step 4 is the
-usual culprit: it must be the *app signing* key's, not the upload key's.
+shows the achievements, and saves or loads the cloud copy by hand; it is also
+saved after voyages (at most every three minutes) and when the app is put away.
+The **Leaderboards** row only appears once the build has at least one
+leaderboard id, since Google's leaderboards screen is empty without them.
+Players are signed in automatically at launch when Play Games allows it. Medals
+earned go up as achievements, the ones earned before signing in too. Each one
+is sent straight away; one earned offline is sent again as soon as the phone is
+back online, and every earned medal is sent once more at each launch. The cloud
+copy follows "most progress wins":
+
+- A phone looks at the cloud copy at every launch, before it writes.
+- A phone with nothing won (a new install, or cleared data) takes the cloud's
+  copy at once and says so.
+- A phone with less progress than the cloud is asked: keep this phone's, or
+  bring the cloud's here.
+- A phone with no less progress writes its own over the cloud's.
+- Every write names the copy this phone last saw. If another phone wrote in
+  between, nothing is written and the two are weighed again first.
+- Offline, nothing is written over a copy the phone couldn't read, and saves
+  go up when the phone is back online.
+
+If players can't sign in, the SHA-1 in step 4 is the usual culprit: it must be
+the *app signing* key's, not the upload key's. A debug or self-signed build
+needs its own Android OAuth client with that key's SHA-1.
 
 Also update **Data safety** (step 6): with Play Games on, Google Play Games
 collects the player's Play Games profile and game activity when they sign in.
