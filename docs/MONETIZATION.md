@@ -101,6 +101,21 @@ Answers come as `window.BoatifyNative.onPurchase(json)`:
 `?shopstub`, `?shopstub=inr`, `?shopstub=owned` and `?shopstub=none` stand
 in for Google Play.
 
+### In Play Console (17 December 2026)
+
+- **Product:** `remove_ads`, name "Remove ads", purchase option `buy`
+  (Buy, backwards compatible, one per purchase, digital content), active in
+  174 countries / regions. Prices: India INR 99.00, United States USD 3.00.
+  The rest are Play's conversion of USD 3 (for example GBP 2.79, EUR 3.29 in
+  Germany, BRL 16.99).
+- **Sent for review together:** release 4600 (0.46.0) on Production at 100%,
+  the full description's last line ("No account needed. One optional
+  purchase: Remove ads. …"), and Data safety with Purchase history.
+- **Store listing:** only en-US exists in Play Console. The translated
+  `full_description.txt` files under `fastlane/metadata` are not uploaded.
+- **Not yet verified:** a real purchase on the live build, no ads between
+  voyages after buying, and restore after a reinstall.
+
 ## The bridge
 
 The shell adds a JavaScript interface named `BoatifyAds` to the WebView.
