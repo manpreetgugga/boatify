@@ -1,4 +1,5 @@
-// Ads, and nothing for sale: rewarded videos for a black pearl, a second
+// Ads, and one thing for sale (Remove ads, platform/purchases.js, which ends
+// the ad between voyages): rewarded videos for a black pearl, a second
 // wind or a voyage's coins twice over, and the short ad between voyages. The Android app exposes AdMob to
 // the page as `window.BoatifyAds` and answers through
 // `window.BoatifyAdsReply` (docs/MONETIZATION.md has the contract), and
@@ -6,6 +7,7 @@
 // runs on the 'none' provider: the Shop says "Coming soon" and no ad plays.
 
 import { track } from './analytics.js';
+import { adsRemoved } from './purchases.js';
 
 // Rewarded videos: where they are offered, what they give, and how many a
 // day each one allows.
@@ -17,9 +19,10 @@ export const REWARDS = {
 
 // The short ad between voyages. It never interrupts sailing: it plays as the
 // player moves on from a voyage's results (not on a retry), only once they
-// have finished the first `hooked` voyages, then after every `every` voyages
-// finished, and never within `gap` of the last ad of any kind.
-export const BREAK = { id: 'break_voyage', every: 3, hooked: 10, gap: 4 * 60 * 1000 };
+// have finished the first `hooked` voyages (Home Waters), then after every
+// `every` voyages finished, and never within `gap` of the last ad of any kind
+// (so not straight after a video they chose to watch on the same results).
+export const BREAK = { id: 'break_voyage', every: 1, hooked: 10, gap: 60 * 1000 };
 
 const REPLY_TIMEOUT = 120000; // a video can take a while
 
@@ -133,17 +136,19 @@ export function countVoyage(save, finished) {
   if (finished > BREAK.hooked) save.wallet.ads.since += 1;
 }
 
-// Is an ad between voyages due as the player moves on?
-export function breakDue(save, finished, now = Date.now()) {
+// Is an ad between voyages due as the player moves on? Never once Remove ads
+// is bought (asked at the break, so one loaded before the purchase never plays).
+export function breakDue(save, finished, now = Date.now(), removed = adsRemoved()) {
   const seen = save.wallet.ads;
-  if (finished < BREAK.hooked || seen.since < BREAK.every) return false;
+  if (removed || finished < BREAK.hooked || seen.since < BREAK.every) return false;
   const ago = now - seen.last;
   return !(ago >= 0 && ago < BREAK.gap);
 }
 
 // Play the ad between voyages. Once it has played the count starts again;
 // if none would play, it's tried again after the next voyage.
-export async function takeBreak(save, now = Date.now()) {
+export async function takeBreak(save, now = Date.now(), removed = adsRemoved()) {
+  if (removed) return { ok: false, reason: 'removed' };
   if (!provider.breakReady()) return { ok: false, reason: 'unavailable' };
   let r;
   try {

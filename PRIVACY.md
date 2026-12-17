@@ -1,12 +1,12 @@
 # Privacy policy
 
-_No Paddle (Android app `io.github.manpreetgugga.boatify`). Last updated 1 December 2026._
+_No Paddle (Android app `io.github.manpreetgugga.boatify`). Last updated 17 December 2026._
 
-No Paddle has no accounts of its own, and the developer never collects your name, email address, contacts or anything else that says who you are. The game itself is inside the app and works offline. It shows ads from **Google AdMob**, it can send **anonymous analytics and crash reports** through **Google Firebase** (you can turn this off), and if you choose to you can sign in to **Google Play Games**. These use the internet and are run by Google, as described below.
+No Paddle has no accounts of its own, and the developer never collects your name, email address, contacts or anything else that says who you are. The game itself is inside the app and works offline. It shows ads from **Google AdMob**, it can send **anonymous analytics and crash reports** through **Google Firebase** (you can turn this off), if you choose to you can sign in to **Google Play Games**, and you can buy **Remove ads** through **Google Play**. These use the internet and are run by Google, as described below.
 
 ## Ads
 
-The game shows a short video when you ask for one (for a black pearl, or a second wind on the Open Sea), and every few voyages a short ad between voyages. The ads are served by Google AdMob, which collects:
+The game shows a short video when you ask for one (for a black pearl, a second wind on the Open Sea or a voyage's coins twice over), and, once Home Waters is done, a short ad after each voyage unless you buy Remove ads (below). The ads are served by Google AdMob, which collects:
 
 - your device's **advertising ID** and other device identifiers (such as the app set ID);
 - your **IP address**, from which an approximate location can be worked out;
@@ -18,11 +18,15 @@ Google uses this to show ads, to measure them, to prevent fraud and, if you agre
 - **Your choice.** Where the law requires it (for example in the European Economic Area, the UK and Switzerland), the game asks for your consent with Google's consent form before any ad loads. You can change your answer at any time in the game's **Settings → Ad privacy**.
 - **Advertising ID.** You can reset or delete your advertising ID in your phone's settings (**Settings → Google → Ads** on most Android phones). Without it, ads are not personalized.
 
+## Remove ads (purchase through Google Play)
+
+Under **Settings → Remove ads** you can buy, once, a version of the game without the ad after each voyage. The videos for a reward stay, and play only when you choose to watch one, so AdMob (above) still serves those videos. The purchase is made and paid for in Google Play, under your Google account and Google's privacy policy (<https://policies.google.com/privacy>); the game never sees your payment details. The game asks Google Play only whether this purchase is owned (and its price), and keeps a note of the answer on your phone so the ads stay off offline. The purchase comes back on any phone signed in to the same Google account. The developer receives Google Play's usual order records for the sale (such as the order number, product, price, date and the buyer's general location, like country, city or postal code), never your payment details.
+
 ## Analytics and crash reports
 
 The Google Play version of the game can send anonymous usage statistics (**Google Analytics for Firebase**) and crash reports (**Firebase Crashlytics**) so the developer can see how far players get, which voyages are too hard, and fix what breaks. It sends:
 
-- **game events**: a voyage started, finished (which voyage and world, the stars, the time and the bumps) or given up; a new world reached; how far an Open Sea run went; your place in a regatta or a cup; a festival voyage sailed; a video watched for a reward; sharing the game; using a backup code; the language you chose;
+- **game events**: a voyage started, finished (which voyage and world, the stars, the time and the bumps) or given up; a new world reached; how far an Open Sea run went; your place in a regatta or a cup; a festival voyage sailed; a video watched for a reward; Remove ads was tapped, and whether the purchase went through, was cancelled or failed; sharing the game; using a backup code; the language you chose;
 - **crash reports**: what went wrong and where in the game's code, which voyage you were on, the app version, and the phone's model, Android version and free memory;
 - with them, a **random ID** Firebase makes for this installation of the app. Your **advertising ID is never collected** for analytics, and none of this is used for ads or sold. Firebase uses your **IP address** to work out your country, without keeping it.
 
@@ -53,13 +57,15 @@ This is handled by Google under your Google account and Google's privacy policy:
 ## What the app keeps, and where
 
 - **Your progress and settings** (best times, stars, medals, coins and black pearls, the boats and gear you've unlocked, your logbook and your settings) are saved on your device, and in Google Play Games only if you sign in to it (above). Nothing about your play is sent to the developer.
+- **Remove ads**, if you bought it: a note on your device that you own it. Google Play keeps the purchase itself in your Google account.
 - **Device backup.** If you have Android's backup turned on, Android may include the game's save in your device backup to your Google account, as it does for other apps. That backup is handled by Google under your Google account's settings; the developer can't see it.
 - Uninstalling the app, or clearing its storage in Android's settings, deletes your progress.
 
 ## Permissions
 
 - **Vibration**, for short buzzes when the boat bumps into something or picks something up, or you win a star or a medal (you can turn it off in Settings).
-- **Internet and network state**, for the ads, the analytics and crash reports, and Google Play Games.
+- **Internet and network state**, for the ads, the analytics and crash reports, Google Play Games and Remove ads.
+- **Google Play billing**, to sell Remove ads through Google Play.
 - **Advertising ID**, for the ads, as described above.
 
 ## Children
@@ -75,6 +81,7 @@ In the European Economic Area, the UK and Switzerland, the legal bases for using
 - **Ads**, and whether they are personalised: your consent, given on Google's consent form.
 - **Analytics and crash reports**: your consent. They stay off until you agree on the consent form or turn them on in Settings.
 - **Google Play Games**: providing what you asked for, when you choose to sign in.
+- **Remove ads**: providing what you bought, and keeping the order records the law requires.
 - **Feedback emails**: answering you, because you wrote to us.
 - **Update check** (the oldest version that may still be played): our legitimate interest in keeping the game working.
 

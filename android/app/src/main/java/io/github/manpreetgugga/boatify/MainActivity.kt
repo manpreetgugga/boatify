@@ -35,7 +35,7 @@ import com.google.firebase.FirebaseApp
 
 // Hosts the bundled web game full screen. The game is served from the APK's
 // assets through WebViewAssetLoader, so it runs offline; only the ads
-// (AdsBridge) use the network. Reminders (Reminders.kt) are set from here,
+// (AdsBridge) and the Remove ads purchase (BillingBridge) use the network. Reminders (Reminders.kt) are set from here,
 // and the share sheet, the clipboard (for backup codes) and Google Play's
 // rating box are reached from here. Google Play Games (GamesBridge) only
 // starts when the build has a Play Games app id, and in-app updates
@@ -43,6 +43,7 @@ import com.google.firebase.FirebaseApp
 class MainActivity : Activity() {
     private lateinit var webView: WebView
     private lateinit var ads: AdsBridge
+    private lateinit var billing: BillingBridge
     private var games: GamesBridge? = null
     private var analytics: AnalyticsBridge? = null
     private var updates: UpdateBridge? = null
@@ -78,6 +79,13 @@ class MainActivity : Activity() {
             addJavascriptInterface(Bridge(), "BoatifyAndroid")
             ads = AdsBridge(this@MainActivity, this)
             addJavascriptInterface(ads, "BoatifyAds")
+            // Remove ads: owned already, the ads between voyages never start.
+            val purchases = getSharedPreferences(BillingBridge.PREFS, MODE_PRIVATE)
+            if (BillingBridge.isOwned(purchases)) ads.interstitialsOff()
+            billing = BillingBridge(this@MainActivity, this, purchases).also {
+                it.onOwned = { ads.interstitialsOff() }
+                addJavascriptInterface(it, "BoatifyBilling")
+            }
             if (BuildConfig.PLAY_GAMES_APP_ID.isNotEmpty()) {
                 games = GamesBridge(this@MainActivity, this).also { addJavascriptInterface(it, "BoatifyGames") }
             }
@@ -300,6 +308,7 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         games?.stop()
         updates?.destroy()
+        billing.destroy()
         ads.destroy()
         webView.destroy()
         super.onDestroy()

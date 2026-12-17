@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.46.0] - 2026-12-17
+
+Remove ads, and the ad between voyages after every voyage.
+
+- **Remove ads.** Settings opens with a new Ads row: one purchase through Google Play (₹99 in India, $3.00 elsewhere, shown in Play's own price for your country) that ends the ad between voyages for good, on every phone signed in to the same Google account. The videos for a black pearl, a second wind or a voyage's coins twice over stay, and play only when you tap Watch. The row shows only once Google Play offers it. Bought, it says "Ads removed", and that holds offline and through a cloud restore, a backup code or Reset progress. A purchase that fails or is cancelled charges nothing, and the game says why.
+- **An ad after every voyage, once Home Waters is done** (it was every three voyages). It still plays only as you move on from the results, never while sailing and never on Retry, and never within a minute of another ad, so not straight after a reward video you just watched.
+
 ## [0.45.0] - 2026-12-01
 
 Google Play Games: achievements and a cloud copy of your progress.

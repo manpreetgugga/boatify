@@ -1932,4 +1932,11 @@ export const ID = {
   "Achievements and cloud save": "Pencapaian dan simpan di cloud",
   "Google Play Games achievements": "Pencapaian Google Play Game",
   "Your progress is back from Google Play Games.": "Progresmu kembali dari Google Play Game.",
+  "Ads": "Iklan",
+  "Remove ads": "Hapus iklan",
+  "Ads removed": "Iklan dihapus",
+  "No ads between voyages. Reward videos play only when you tap Watch.": "Tanpa iklan di antara pelayaran. Video berhadiah hanya diputar saat kamu mengetuk Tonton.",
+  "No more ads between voyages, on every phone with your Google account. Reward videos stay, and play only when you tap Watch.": "Tak ada lagi iklan di antara pelayaran, di setiap ponsel dengan akun Google-mu. Video berhadiah tetap ada, dan hanya diputar saat kamu mengetuk Tonton.",
+  "Remove ads for {price}": "Hapus iklan seharga {price}",
+  "Ads removed. Thank you!": "Iklan dihapus. Terima kasih!",
 };

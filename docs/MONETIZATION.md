@@ -1,7 +1,8 @@
-# Coins, black pearls, and ads
+# Coins, black pearls, ads and Remove ads
 
-The game earns from ads only. Nothing is sold for money: there are no
-in-app purchases, and none are planned.
+The game earns from ads and from one purchase, **Remove ads**, which ends
+the ad between voyages (below). Nothing else is sold for money: coins and
+black pearls are never for sale.
 
 The game has two currencies. Neither one needs a network connection.
 
@@ -44,14 +45,61 @@ rules are there to keep players coming back, not to wear them out:
 - It never interrupts sailing. It plays only as the player moves on from a
   voyage's results (Next, Voyages, Done), never on Retry.
 - Home Waters (the first 10 voyages) is free of it. It starts once more than
-  10 voyages are home, so the first one comes three voyages into the
+  10 voyages are home, so the first one comes after the first voyage in the
   Volcano Isles.
-- Then once every 3 voyages finished (any kind: voyages, Open Sea runs,
+- Then after every voyage finished (any kind: voyages, Open Sea runs,
   regattas, the daily).
-- Never within 4 minutes of the last ad of any kind, rewarded videos
-  included.
+- Never within a minute of the last ad of any kind, rewarded videos
+  included, so it doesn't follow a video the player just watched on the
+  same results.
 - If none is loaded the game simply moves on, and tries again after the next
   voyage.
+
+## Remove ads
+
+The game's one purchase (since 0.46.0): a one-time Google Play product,
+`remove_ads`, never consumed, kept for good on every phone with the same
+Google account. Prices are set in Play Console (₹99 in India, USD 3.00
+elsewhere, Play converting the rest from the USD price).
+
+- **Bought:** no ad between voyages, ever. The reward videos stay, and play
+  only when the player taps Watch: they pay coins and black pearls with a
+  daily limit, so they don't become free. The ads SDK and Google's consent
+  form still run, for those videos (and analytics follows the consent).
+- **Grant-only:** once Google Play says it is owned, the app keeps
+  `remove_ads=true` in its own preferences file (`purchases`), not in the
+  save, so a cloud restore, a backup code or Reset progress never grants or
+  takes it away, and it holds offline from the first frame. A missing
+  purchase never clears it; refunds are Google Play's business.
+- **Offered only when Google Play offers it:** the Settings row (top of
+  Settings, under **Ads**) shows only once Play returns the product with its
+  price, or when it is owned. Deactivating the product in Play Console takes
+  the offer away.
+- **Checked at the break:** `breakDue()` and `takeBreak()` in `ads.js` read
+  `adsRemoved()`, and `AdsBridge.interstitialsOff()` drops a loaded
+  interstitial and stops loading more, so an ad loaded before the purchase
+  never plays.
+- **Analytics:** `remove_ads_tap`, and `remove_ads_end` with `reason`
+  (`bought`, `owned`, `cancelled`, `failed` or `unknown`).
+
+The Android side is `BillingBridge.kt`, a line-for-line port of Scanaria's
+`BillingManager` (Play Billing Library 8.3.0), exposed as `BoatifyBilling`:
+
+| Method                | Returns | Meaning                                                              |
+| --------------------- | ------- | -------------------------------------------------------------------- |
+| `owned()`             | boolean | Remove ads is owned (the app's preferences file; works offline).     |
+| `start(id: String)`   | nothing | Once per page load: connect to Play and look the product up. A second call (the page reloads after a cloud restore) sends what Play already said. |
+| `buy()`               | nothing | Google Play's purchase screen.                                       |
+
+Answers come as `window.BoatifyNative.onPurchase(json)`:
+`{"type":"product","label":"₹99"}` (Play's formatted price),
+`{"type":"owned"}` (never sent for "not owned") and
+`{"type":"buy_ended","code":n}` (Play's response code: 0 OK, 1 cancelled,
+7 already owned, others failed, with a toast from the app explaining why).
+`web/src/platform/purchases.js` is the page's side, and
+`tests/purchases.test.mjs` checks it. In a browser on a local dev server,
+`?shopstub`, `?shopstub=inr`, `?shopstub=owned` and `?shopstub=none` stand
+in for Google Play.
 
 ## The bridge
 
@@ -174,8 +222,13 @@ phone were in the EEA. Clear the app's storage to see it again.
   listed in Play Console.
 - **Families policy.** If the target audience includes children, use only
   Families-certified ad SDKs. The current listing targets 13 and over.
-- **Store listing.** The full description says "No in-app purchases";
-  Play shows "Contains ads" itself.
+- **Store listing.** The full description names the one optional purchase,
+  Remove ads; Play shows "Contains ads" and "In-app purchases" itself.
+- **Remove ads.** The `remove_ads` product is active in **Monetize with Play
+  → One-time products** (Play Console only offers this once a bundle with the
+  BILLING permission is uploaded), Data safety declares **Purchase history**,
+  and the content rating questionnaire is checked for a question on digital
+  purchases.
 
 ## Testing without ads
 

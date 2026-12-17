@@ -173,6 +173,8 @@ dependencies {
     implementation("com.google.android.play:review:2.0.2")
     implementation("com.google.android.play:app-update:2.1.0")
     implementation("com.google.android.gms:play-services-games-v2:20.1.2")
+    // Remove ads: Google Play Billing, the same version as Scanaria's (FileOcr).
+    implementation("com.android.billingclient:billing-ktx:8.3.0")
     implementation(platform("com.google.firebase:firebase-bom:35.1.0"))
     implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.firebase:firebase-crashlytics")

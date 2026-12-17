@@ -26,6 +26,10 @@ import org.json.JSONObject
 // between voyages (docs/MONETIZATION.md has the contract). Nothing loads until
 // Google's consent form (UMP) has had its say. The interface is called on a
 // background thread; everything else here runs on the UI thread.
+//
+// Remove ads (BillingBridge) turns off only the ad between voyages
+// (interstitialsOff): the SDK still starts, for the reward videos the player
+// asks for, and the consent form still runs, since analytics follows it too.
 class AdsBridge(private val activity: Activity, private val webView: WebView) {
     private val main = Handler(Looper.getMainLooper())
     private val consent = UserMessagingPlatform.getConsentInformation(activity)
@@ -39,6 +43,10 @@ class AdsBridge(private val activity: Activity, private val webView: WebView) {
 
     @Volatile
     private var privacyRequired = false
+
+    // Remove ads is owned: no interstitial is loaded or shown.
+    @Volatile
+    private var breaksOff = false
 
     private val rewarded = Slot<RewardedAd>("rewarded") { loaded, failed ->
         RewardedAd.load(
@@ -111,11 +119,20 @@ class AdsBridge(private val activity: Activity, private val webView: WebView) {
         main.removeCallbacksAndMessages(null)
     }
 
+    // Remove ads was bought (or is owned at launch, before start()): the
+    // loaded interstitial is dropped and none is loaded again. On the UI thread.
+    fun interstitialsOff() {
+        if (breaksOff) return
+        breaksOff = true
+        interstitial.turnOff()
+        Log.i(TAG, "Remove ads owned: no ads between voyages")
+    }
+
     @JavascriptInterface
     fun adsReady(): Boolean = rewarded.ready
 
     @JavascriptInterface
-    fun breakReady(): Boolean = interstitial.ready
+    fun breakReady(): Boolean = !breaksOff && interstitial.ready
 
     @JavascriptInterface
     fun privacyRequired(): Boolean = privacyRequired
@@ -167,6 +184,7 @@ class AdsBridge(private val activity: Activity, private val webView: WebView) {
     }
 
     private fun showInterstitial(id: Int, placement: String) {
+        if (breaksOff) return reply(id, false, "removed")
         if (showing != null) return reply(id, false, "busy")
         val ad = interstitial.take() ?: return reply(id, false, "unavailable")
         Log.i(TAG, "Interstitial for $placement")
@@ -238,6 +256,7 @@ class AdsBridge(private val activity: Activity, private val webView: WebView) {
         @Volatile
         private var ad: T? = null
         private var loading = false
+        private var off = false
         private var failures = 0
         private val retry = Runnable { fill() }
         private val expire = Runnable {
@@ -248,14 +267,14 @@ class AdsBridge(private val activity: Activity, private val webView: WebView) {
         val ready: Boolean get() = ad != null
 
         fun fill() {
-            if (!started || destroyed || loading || ad != null) return
+            if (!started || destroyed || off || loading || ad != null) return
             main.removeCallbacks(retry)
             loading = true
             load(
                 { loaded ->
                     loading = false
                     failures = 0
-                    if (!destroyed) {
+                    if (!destroyed && !off) {
                         ad = loaded
                         main.postDelayed(expire, AD_LIFETIME_MS)
                     }
@@ -265,7 +284,7 @@ class AdsBridge(private val activity: Activity, private val webView: WebView) {
                     failures += 1
                     val wait = minOf(RETRY_MS shl minOf(failures - 1, 6), MAX_RETRY_MS)
                     Log.w(TAG, "No $kind ad (${error.code}: ${error.message}); trying again in ${wait / 1000}s")
-                    if (!destroyed) main.postDelayed(retry, wait)
+                    if (!destroyed && !off) main.postDelayed(retry, wait)
                 },
             )
         }
@@ -275,6 +294,15 @@ class AdsBridge(private val activity: Activity, private val webView: WebView) {
             ad = null
             main.removeCallbacks(expire)
             return taken
+        }
+
+        // Never load this kind again (Remove ads): drop the loaded one, and
+        // throw away one still loading when it arrives.
+        fun turnOff() {
+            off = true
+            main.removeCallbacks(retry)
+            main.removeCallbacks(expire)
+            ad = null
         }
     }
 

@@ -71,7 +71,7 @@ your progress across with Settings → Backup code.
 - **Shipyard.** Earn stars to unlock the Reed Skiff, Twin Proa, Lantern Junk and the Grand Galleon, a three-masted ship as big as the pirate brig, and win the Regatta Cup for the Silver Cutter. Each boat trades speed, upwind ability, stability, agility and toughness differently.
 - **Medals.** Thirty-five goals beyond the stars: thread a coral reef without a dent, dodge the kraken, ride with dolphins, escape the pirates without a scratch, cross the ice untouched, find every bottle, sail a week of daily voyages, win a regatta, bring every castaway home. The Medals screen shows how close you are to each one. Some are secrets: until you reach the waters they're won in, all you get is a riddle.
 - **Sail Locker.** Every medal unlocks a sail design or a hull paint: the Jolly Roger, a rainbow sail, Admiral's Blue, a gilded hull and more. Royal Purple, sunset and diamond-dust sails and three more hull paints are for sale for coins. Looks only: they never change how a boat sails.
-- **Coins and black pearls.** Voyages pay coins for finishing, stars, pearls, castaways, medals and the daily streak; the Open Sea pays for distance and regattas for your place. Black pearls are rare: each voyage with a whirlpool, a kraken or pirates hides one near the danger, and you keep it by finishing. In the Shop, coins buy gust jars for the hold and black pearls unlock boats early, trade for coins, or buy an Open Sea second wind. The game earns from ads only, with nothing sold for money: a video for a black pearl, a second wind or a voyage's coins twice over, and a short ad between voyages. The Android app serves them from AdMob ([docs/MONETIZATION.md](docs/MONETIZATION.md)); in a browser there are none.
+- **Coins and black pearls.** Voyages pay coins for finishing, stars, pearls, castaways, medals and the daily streak; the Open Sea pays for distance and regattas for your place. Black pearls are rare: each voyage with a whirlpool, a kraken or pirates hides one near the danger, and you keep it by finishing. In the Shop, coins buy gust jars for the hold and black pearls unlock boats early, trade for coins, or buy an Open Sea second wind. The game earns from ads: a video for a black pearl, a second wind or a voyage's coins twice over, and a short ad between voyages; its one purchase, Remove ads, ends the ad between voyages, and coins and black pearls are never sold. The Android app serves them from AdMob ([docs/MONETIZATION.md](docs/MONETIZATION.md)); in a browser there are none.
 - **Race your ghost.** Once you've finished a voyage, a pale ghost boat replays your fastest run, and a chip under the timer says how far ahead or behind you are. Turn it off in Settings.
 - **Pirates.** On Pirate Waters a square-rigged brig hunts you. It's fast downwind but can't sail close to the wind, so reach across the wind, get upwind, or thread a reef gap too narrow for it. Dodge the cannonballs: a red ring marks where each will land.
 - **Zoom.** Pinch with two fingers while sailing, or use the magnifier button at the top, to step the view from Far to Closer. The + and - keys, the mouse wheel and Settings also change it.
@@ -123,7 +123,8 @@ The game is plain JavaScript modules in `web/src`:
 
 `android/` is a small Kotlin WebView shell. Gradle runs `scripts/build.mjs` to
 bundle the game into the APK's assets, so the game works offline; only the
-ads (AdMob, in `AdsBridge.kt`), Google Play's in-app updates (`UpdateBridge.kt`,
+ads (AdMob, in `AdsBridge.kt`), the Remove ads purchase (Play Billing, in
+`BillingBridge.kt`), Google Play's in-app updates (`UpdateBridge.kt`,
 only in a copy Play installed) and, when they're set up, Google Play Games
 (`GamesBridge.kt`) and Firebase use the network.
 

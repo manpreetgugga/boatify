@@ -1,19 +1,21 @@
 # Terms of service
 
-_No Paddle (Android app `io.github.manpreetgugga.boatify`). Last updated 1 December 2026._
+_No Paddle (Android app `io.github.manpreetgugga.boatify`). Last updated 17 December 2026._
 
 These terms are an agreement between you and Gugga Manpreet Singh Karamveer, an individual trading as **Kpstn Studios**, Pune, India ("we", "us"), for the No Paddle game for Android ("the Game"). By installing or playing the Game you accept these terms. If you don't accept them, don't use the Game.
 
-**In short:** the Game is free and paid for by ads. You may play it for your own use. It comes as it is, but nothing here reduces your rights as a consumer.
+**In short:** the Game is free and paid for by ads, with one optional purchase that removes the ads between voyages. You may play it for your own use. It comes as it is, but nothing here reduces your rights as a consumer.
 
 ## 1. Who can play
 
 You must be at least 13 years old, or play with the permission of a parent or guardian.
 
-## 2. The Game and its ads
+## 2. The Game, its ads and Remove ads
 
-- The Game is free. It has no purchases and nothing to pay for.
-- It is paid for by ads from Google AdMob: a short video when you ask for one (for a black pearl, or a second wind on the Open Sea), and every few voyages a short ad between voyages. Full-screen ads appear only between voyages, and a video plays only when you choose to watch one.
+- The Game is free to play.
+- It is paid for by ads from Google AdMob: a short video when you ask for one (for a black pearl, a second wind on the Open Sea or a voyage's coins twice over), and, once Home Waters is done, a short ad after each voyage. Full-screen ads appear only between voyages, and a video plays only when you choose to watch one.
+- **Remove ads** is the Game's one purchase, in Settings. Bought once, it ends the ad after each voyage for good, on every phone signed in to the same Google account. The videos for a reward stay, and play only when you choose to watch one. Nothing else in the Game is sold for money.
+- Remove ads is bought and paid for through Google Play, under Google Play's terms, at the price Google Play shows you before you pay. Refunds are handled under Google Play's refund policies, and this does not affect your rights as a consumer.
 - The [privacy policy](PRIVACY.md) explains what the ads and other services collect, and how to change your choices.
 
 ## 3. Your progress
@@ -36,7 +38,7 @@ You agree not to:
 
 ## 6. Third-party services
 
-Ads (Google AdMob), analytics and crash reports (Google Firebase), updates (Google Play) and the optional sign-in, achievements, leaderboards and saved games (Google Play Games) are run by Google under Google's own terms. We are not responsible for those services, but we choose them carefully.
+Ads (Google AdMob), analytics and crash reports (Google Firebase), updates and the Remove ads purchase (Google Play) and the optional sign-in, achievements, leaderboards and saved games (Google Play Games) are run by Google under Google's own terms. We are not responsible for those services, but we choose them carefully.
 
 ## 7. Ending these terms
 
@@ -48,7 +50,7 @@ We work to make the Game fun and reliable, but to the extent the law allows, it 
 
 ## 9. Limitation of liability
 
-To the extent the law allows, we are not liable for indirect or consequential losses, or for lost progress, and because the Game is free, our total liability to you for all claims about it is limited to INR 1,000 (about USD 12).
+To the extent the law allows, we are not liable for indirect or consequential losses, or for lost progress, and our total liability to you for all claims about the Game is limited to the greater of what you paid for Remove ads and INR 1,000 (about USD 12).
 
 Nothing in these terms limits liability for death or personal injury caused by negligence, for fraud, for gross negligence or wilful misconduct, or any other liability that cannot be limited by law. If you are a consumer in the EEA or UK, we are responsible for foreseeable loss caused by our breach of these terms or our failure to use reasonable care.
 

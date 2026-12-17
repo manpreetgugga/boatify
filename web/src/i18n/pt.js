@@ -1932,4 +1932,11 @@ export const PT = {
   "Achievements and cloud save": "Conquistas e salvamento na nuvem",
   "Google Play Games achievements": "Conquistas do Google Play Games",
   "Your progress is back from Google Play Games.": "Seu progresso voltou do Google Play Games.",
+  "Ads": "Anúncios",
+  "Remove ads": "Remover anúncios",
+  "Ads removed": "Anúncios removidos",
+  "No ads between voyages. Reward videos play only when you tap Watch.": "Sem anúncios entre as viagens. Os vídeos com prêmio só passam quando você toca em Assistir.",
+  "No more ads between voyages, on every phone with your Google account. Reward videos stay, and play only when you tap Watch.": "Chega de anúncios entre as viagens, em todo celular com a sua conta do Google. Os vídeos com prêmio continuam, e só passam quando você toca em Assistir.",
+  "Remove ads for {price}": "Remover anúncios por {price}",
+  "Ads removed. Thank you!": "Anúncios removidos. Obrigado!",
 };

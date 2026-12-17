@@ -1932,4 +1932,11 @@ export const HI = {
   "Achievements and cloud save": "उपलब्धियाँ और क्लाउड सेव",
   "Google Play Games achievements": "Google Play Games उपलब्धियाँ",
   "Your progress is back from Google Play Games.": "तुम्हारी प्रगति Google Play Games से वापस आ गई।",
+  "Ads": "विज्ञापन",
+  "Remove ads": "विज्ञापन हटाओ",
+  "Ads removed": "विज्ञापन हट गए",
+  "No ads between voyages. Reward videos play only when you tap Watch.": "यात्राओं के बीच कोई विज्ञापन नहीं। इनाम वाले वीडियो तभी चलते हैं जब तुम देखो दबाते हो।",
+  "No more ads between voyages, on every phone with your Google account. Reward videos stay, and play only when you tap Watch.": "यात्राओं के बीच अब कोई विज्ञापन नहीं, तुम्हारे Google अकाउंट वाले हर फ़ोन पर। इनाम वाले वीडियो रहेंगे, और तभी चलेंगे जब तुम देखो दबाओगे।",
+  "Remove ads for {price}": "{price} में विज्ञापन हटाओ",
+  "Ads removed. Thank you!": "विज्ञापन हट गए। शुक्रिया!",
 };

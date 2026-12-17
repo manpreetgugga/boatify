@@ -43,6 +43,7 @@ import { tallyOrders } from './data/orders.js';
 import { upgradeLevels } from './data/upgrades.js';
 import { atlasInView, recordSighting, PAGE_REWARD } from './data/atlas.js';
 import { ads, installAds, watchVideo, videosLeft, countVoyage, breakDue, takeBreak, REWARDS } from './platform/ads.js';
+import { installPurchases, purchases, buyRemoveAds } from './platform/purchases.js';
 
 // Things that thud rather than crack when you hit them.
 const SOFT = new Set(['sand', 'spore', 'pod', 'jelly', 'pumice', 'jungle', 'mangrove', 'fern', 'hippo', 'ghost', 'sandcastle', 'ball', 'rubber', 'cloud', 'puff', 'balloon']);
@@ -69,6 +70,8 @@ const probe = document.getElementById('inset-probe');
 const save = loadSave();
 // The ads, if the app has them.
 installAds();
+// "Remove ads", if the app sells it (no ad between voyages once bought).
+installPurchases();
 // Anonymous analytics and crash reports, if the app has them and the player allows.
 applyAnalytics(save.settings);
 installErrorReports(window, () => (game && game.def ? String(game.def.id) : ''));
@@ -290,6 +293,9 @@ const ui = createUI(root, CAMPAIGN, {
   onGamesSignIn: () => gamesSignIn(),
   onLeaderboards: () => showLeaderboards(),
   onAchievements: () => showAchievements(),
+  // "Remove ads", once Google Play offers it or it is owned (platform/purchases.js).
+  removeAds: () => (purchases().isOffered() ? { owned: purchases().owned(), price: purchases().price(), busy: purchases().busy() } : null),
+  onRemoveAds: () => buyRemoveAds(),
   // 'saved', 'asked' (the cloud had more, and the player is being asked) or 'failed'.
   onCloudSave: async () => {
     if (!cloud.checked) {
@@ -1359,6 +1365,7 @@ installNativeHooks({
     ui.toast(allowed ? t('Reminders on, at {times}.', { times: reminderTimes() }) : t('No reminders, then. Settings can turn them on.'));
   },
   games: (e) => gamesEvent(e),
+  purchase: (e) => purchases().receive(e),
   update: (info) => onUpdateInfo(info),
   analytics: () => {
     applyAnalytics(save.settings);
@@ -1571,6 +1578,12 @@ if (hasGames()) {
   onShowFailed(() => ui.toast(t("Couldn't reach Google Play Games. Try again later."), 'warn'));
   if (gamesState().signedIn) gamesSignedIn(gamesState());
 }
+// Remove ads: Settings follows Google Play's answers (a failed buy is
+// explained by the app's own toast).
+purchases().onChange(() => ui.refreshSettings(save));
+purchases().onEnded((result) => {
+  if (result === 'bought') ui.toast(t('Ads removed. Thank you!'), 'good');
+});
 // A first launch opens on the prologue; after that, on the title.
 if (!save.seenFilm && !save.stats.voyages) playFilm();
 else showTitle();

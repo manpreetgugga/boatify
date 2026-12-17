@@ -19,6 +19,8 @@ export const EVENTS = {
   cup_finish: ['place', 'fleet'],
   festival_voyage: ['festival'],
   rewarded_ad_watched: ['reward'],
+  remove_ads_tap: [],
+  remove_ads_end: ['reason'],
   share: ['what'],
   backup_used: ['how'],
   language: ['lang'],

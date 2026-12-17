@@ -107,8 +107,8 @@ list). Answers for this game:
 - **Ads:** Yes, the app contains ads (Google AdMob).
 - **Content rating:** start the questionnaire, category **Game**. The only
   violence is fantasy: pirate cannonballs and a kraken, no blood, no people
-  hurt. No sex, bad language, drugs, gambling or chat between users, and no
-  purchases.
+  hurt. No sex, bad language, drugs, gambling or chat between users. One
+  digital purchase since 0.46.0: Remove ads (Google Play billing).
 - **Target audience:** 13 and over (13–15, 16–17, 18+). Choosing under 13
   brings the Families policy's extra rules.
 - **Data safety:** the ads SDK (Google AdMob) collects and shares data. Answer
@@ -123,6 +123,10 @@ list). Answers for this game:
     same purposes.
   - Not processed ephemerally, and collection is required (consent is asked
     separately, where the law needs it). No accounts, no outside logins.
+  - **Purchase history** (Financial info, since 0.46.0's Remove ads): the
+    game logs `remove_ads_tap` and `remove_ads_end` to Firebase. Collected,
+    not shared, not ephemeral, optional (only buyers create it), for **App
+    functionality** and **Analytics**.
   Google keeps its current list at
   <https://developers.google.com/admob/android/privacy/play-data-disclosure>
   (for SDK 25.5.0: IP address, app interactions, diagnostics, device IDs).

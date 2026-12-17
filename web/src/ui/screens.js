@@ -1635,10 +1635,15 @@ export function createUI(root, levels, handlers) {
       const langLabel = currentLang() === 'en' ? t('Language') : `${t('Language')} · Language`;
       // Google Play Games, when the app has it: { signedIn, name }, else null.
       const games = handlers.games ? handlers.games() : null;
+      // Remove ads, once Google Play offers it or it is owned: { owned, price, busy }, else null.
+      const shop = handlers.removeAds ? handlers.removeAds() : null;
       const node = el(`<section class="screen dim" aria-label="${t('Settings')}">
         <div class="sheet narrow">
           <div class="sheet-head"><h2>${t('Settings')}</h2><button class="btn small" data-act="back">${t('Back')}</button></div>
           <div class="sheet-body">
+            ${shop ? `<h3 class="setting-group">${t('Ads')}</h3>
+            <div class="setting"><span class="label"><b>${shop.owned ? t('Ads removed') : t('Remove ads')}</b><small>${shop.owned ? t('No ads between voyages. Reward videos play only when you tap Watch.') : t('No more ads between voyages, on every phone with your Google account. Reward videos stay, and play only when you tap Watch.')}</small></span>
+              ${shop.owned ? '' : `<button class="btn small primary" data-act="remove-ads" ${shop.busy || !shop.price ? 'disabled' : ''} aria-label="${esc(t('Remove ads for {price}', { price: shop.price }))}">${esc(shop.price)}</button>`}</div>` : ''}
             <h3 class="setting-group">${t('Share and feedback')}</h3>
             <div class="setting"><span class="label"><b>${t('Tell a friend')}</b><small>${t('Send them the link to No Paddle')}</small></span>
               <button class="btn small" data-act="share">${icon('share', 16)} ${t('Share')}</button></div>
@@ -1728,6 +1733,9 @@ export function createUI(root, levels, handlers) {
       click(node, '[data-act=howto]', () => ui.howto(save));
       click(node, '[data-act=film]', () => handlers.onFilm());
       click(node, '[data-act=games-in]', () => handlers.onGamesSignIn());
+      click(node, '[data-act=remove-ads]', (e, b) => {
+        if (handlers.onRemoveAds()) b.disabled = true;
+      });
       click(node, '[data-act=boards]', () => handlers.onLeaderboards());
       click(node, '[data-act=achievements]', () => handlers.onAchievements());
       click(node, '[data-act=cloud-save]', async (e, b) => {
@@ -2051,7 +2059,8 @@ export function createUI(root, levels, handlers) {
     },
 
     // A black pearl for a video, supplies for coins, boats for black pearls.
-    // Nothing is sold for money. The video says "Coming soon" until ads are in.
+    // Nothing here is sold for money (Remove ads, in Settings, is the game's
+    // one purchase). The video says "Coming soon" until ads are in.
     shop(save, restore = false) {
       const today = dateKey();
       const videos = ads().adsReady();

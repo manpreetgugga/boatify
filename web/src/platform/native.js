@@ -158,7 +158,7 @@ export function sendFeedback(address, subject, body, fallback) {
   }
 }
 
-// handlers: { back(): boolean, pause(), resume(), insets({top,right,bottom,left}), reminders(allowed), games(event), analytics(), update(info) }
+// handlers: { back(): boolean, pause(), resume(), insets({top,right,bottom,left}), reminders(allowed), games(event), purchase(event), analytics(), update(info) }
 export function installNativeHooks(handlers) {
   window.BoatifyNative = {
     onBack() {
@@ -184,6 +184,17 @@ export function installNativeHooks(handlers) {
     // Google Play Games' answers (platform/games.js).
     onGames(event) {
       if (handlers.games) handlers.games(event);
+    },
+    // Google Play Billing's answers about Remove ads (platform/purchases.js), as JSON.
+    onPurchase(json) {
+      if (!handlers.purchase) return;
+      let event = json;
+      try {
+        if (typeof json === 'string') event = JSON.parse(json);
+      } catch {
+        return;
+      }
+      handlers.purchase(event);
     },
     // The consent form has been answered, so analytics' default may have changed.
     onAnalytics() {

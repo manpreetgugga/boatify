@@ -271,7 +271,7 @@ test('ad privacy options open only through a bridge that says they are needed', 
   setAdsProvider(null);
 });
 
-test('the ad between voyages waits until the player is hooked, then comes every few voyages', () => {
+test('the ad between voyages waits until the player is hooked, then comes after every voyage', () => {
   const save = rich();
   const t = 10 * 60 * 1000;
   // Home Waters plays free of them, however many times it is sailed.
@@ -328,7 +328,7 @@ test('a rewarded video counts as an ad for the gap between ads', async () => {
   save.wallet.ads.since = BREAK.every;
   await watchVideo(save, REWARDS.blackPearl, '2026-10-29', 90_000);
   assert.equal(save.wallet.ads.last, 90_000);
-  assert.equal(breakDue(save, BREAK.hooked + 1, 90_000 + 60_000), false);
+  assert.equal(breakDue(save, BREAK.hooked + 1, 90_000 + BREAK.gap - 1000), false);
   assert.equal(breakDue(save, BREAK.hooked + 1, 90_000 + BREAK.gap), true);
   setAdsProvider(null);
 });

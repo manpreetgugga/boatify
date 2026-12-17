@@ -3,7 +3,8 @@
 // medals pay more. Black pearls are rare: on some voyages one lies where the
 // danger is (in a whirlpool's pull, over a kraken's lair, off a pirate's
 // cove), and once it is brought home it is gone for good. Later one can be
-// earned by watching a video too (see platform/ads.js). Nothing is for sale.
+// earned by watching a video too (see platform/ads.js). Neither is ever for
+// sale: the game's one purchase is Remove ads (platform/purchases.js).
 //
 // Coins buy gust jars and paints; black pearls unlock boats before the stars do
 // and buy a second wind on the Open Sea.
